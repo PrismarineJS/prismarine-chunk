@@ -29,15 +29,15 @@ exports.read = buffer => {
   let result = 0
   let read
   do {
+    if (numRead === 5) {
+      throw new Error('varint is too big')
+    }
     read = buffer.readUInt8()
     // would want to use the numeric separator but standardjs doesn't allow it
     const value = read & 0b01111111
     result |= value << (7 * numRead)
 
     numRead++
-    if (numRead > 5) {
-      throw new Error('varint is too big')
-    }
     // would want to use the numeric separator but standardjs doesn't allow it
   } while ((read & 0b10000000) !== 0)
 
