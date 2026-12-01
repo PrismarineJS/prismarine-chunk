@@ -3,6 +3,7 @@
 const { allVersions } = require('./versions')
 const constants = require('../src/pc/common/constants')
 const { Vec3 } = require('vec3')
+const nbt = require('prismarine-nbt')
 const assert = require('assert')
 const expect = require('expect').default
 
@@ -197,6 +198,17 @@ for (const version of allVersions) {
     })
 
     if (registry.type === 'pc' && registry.version['>=']('1.18')) {
+      it('loads same-height block entities at their positions within the column', () => {
+        const column = new ChunkColumn()
+        const chest = { id: nbt.string('minecraft:chest'), x: nbt.int(32), y: nbt.int(-12), z: nbt.int(-17) }
+        const barrel = { id: nbt.string('minecraft:barrel'), x: nbt.int(47), y: nbt.int(-12), z: nbt.int(-32) }
+
+        column.loadBlockEntities([chest, barrel])
+
+        assert.strictEqual(column.getBlockEntity(new Vec3(0, -12, 15)), chest)
+        assert.strictEqual(column.getBlockEntity(new Vec3(15, -12, 0)), barrel)
+      })
+
       it('setBiome works below Y=0', () => {
         const column = new ChunkColumn()
         const biomeId = 1
