@@ -80,8 +80,8 @@ module.exports = (Block, mcData) => {
       chunk.skyLightSections = parsed.skyLightSections.map(s => s === null ? null : BitArray.fromJson(s))
       chunk.blockLightSections = parsed.blockLightSections.map(s => s === null ? null : BitArray.fromJson(s))
 
-      chunk.emptySkyLightMask = BitArray.fromLongArray(parsed.emptyBlockLightMask, 1)
-      chunk.emptyBlockLightMask = BitArray.fromLongArray(parsed.emptySkyLightMask, 1)
+      chunk.emptySkyLightMask = BitArray.fromLongArray(parsed.emptySkyLightMask, 1)
+      chunk.emptyBlockLightMask = BitArray.fromLongArray(parsed.emptyBlockLightMask, 1)
 
       return chunk
     }

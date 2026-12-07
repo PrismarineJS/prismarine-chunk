@@ -6,7 +6,7 @@ const varInt = require('./varInt')
 class DirectPaletteContainer {
   constructor (options) {
     this.noSizePrefix = options?.noSizePrefix // 1.21.5+ writes no size prefix before chunk containers, it's computed dynamically to save 1 byte
-    this.data = new BitArray({
+    this.data = options?.data ?? new BitArray({
       bitsPerValue: options?.bitsPerValue ?? constants.GLOBAL_BITS_PER_BLOCK,
       capacity: options?.capacity ?? constants.BLOCK_SECTION_VOLUME
     })
@@ -38,6 +38,7 @@ class DirectPaletteContainer {
   toJson () {
     return JSON.stringify({
       type: 'direct',
+      noSizePrefix: this.noSizePrefix,
       data: this.data.toJson()
     })
   }
