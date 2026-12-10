@@ -62,6 +62,19 @@ class BitArray {
     return array
   }
 
+  // java.util.BitSet.toByteArray() omits trailing zero bytes.
+  toByteArray () {
+    const bytes = Buffer.alloc(Math.ceil(this.capacity / 8))
+    let end = 0
+    for (let i = 0; i < this.capacity; i++) {
+      if (this.get(i)) {
+        bytes[i >> 3] |= 1 << (i & 7)
+        end = (i >> 3) + 1
+      }
+    }
+    return bytes.subarray(0, end)
+  }
+
   static fromLongArray (array, bitsPerValue) {
     const bitArray = new BitArray({
       capacity: Math.floor(64 / bitsPerValue) * array.length,
@@ -73,6 +86,14 @@ class BitArray {
       bitArray.data[j] = array[i][1]
     }
     return bitArray
+  }
+
+  static fromByteArray (bytes) {
+    const bits = new BitArray({ capacity: bytes.length * 8, bitsPerValue: 1 })
+    for (let i = 0; i < bits.capacity; i++) {
+      bits.set(i, (bytes[i >> 3] >> (i & 7)) & 1)
+    }
+    return bits
   }
 
   static or (a, b) {
