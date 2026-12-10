@@ -13,6 +13,8 @@ module.exports = (Block, mcData) => {
   // 1.21.5+ writes no size prefix before chunk containers, it's computed dynamically to save 1 byte
   const noSizePrefix = mcData.version['>=']('1.21.5')
   const hasFluidCount = mcData.version['>=']('26.1')
+  // ByteBufCodecs.BIT_SET uses little-endian bytes starting at protocol 777.
+  const lightMasksAreByteArrays = mcData.version.version >= 777
   const ChunkSection = require('../common/PaletteChunkSection')(Block)
   return class ChunkColumn extends CommonChunkColumn {
     static get section () { return ChunkSection }
@@ -261,8 +263,8 @@ module.exports = (Block, mcData) => {
     loadParsedLight (skyLight, blockLight, skyLightMask, blockLightMask, emptySkyLightMask, emptyBlockLightMask) {
       function readSection (sections, data, lightMask, pLightMask, emptyMask, pEmptyMask) {
         let currentSectionIndex = 0
-        const incomingLightMask = BitArray.fromLongArray(pLightMask, 1)
-        const incomingEmptyMask = BitArray.fromLongArray(pEmptyMask, 1)
+        const incomingLightMask = lightMasksAreByteArrays ? BitArray.fromByteArray(pLightMask) : BitArray.fromLongArray(pLightMask, 1)
+        const incomingEmptyMask = lightMasksAreByteArrays ? BitArray.fromByteArray(pEmptyMask) : BitArray.fromLongArray(pEmptyMask, 1)
 
         for (let y = 0; y < sections.length; y++) {
           const isEmpty = incomingEmptyMask.get(y)
@@ -360,10 +362,10 @@ module.exports = (Block, mcData) => {
       return {
         skyLight,
         blockLight,
-        skyLightMask: this.skyLightMask.toLongArray(),
-        blockLightMask: this.blockLightMask.toLongArray(),
-        emptySkyLightMask: this.emptySkyLightMask.toLongArray(),
-        emptyBlockLightMask: this.emptyBlockLightMask.toLongArray()
+        skyLightMask: lightMasksAreByteArrays ? this.skyLightMask.toByteArray() : this.skyLightMask.toLongArray(),
+        blockLightMask: lightMasksAreByteArrays ? this.blockLightMask.toByteArray() : this.blockLightMask.toLongArray(),
+        emptySkyLightMask: lightMasksAreByteArrays ? this.emptySkyLightMask.toByteArray() : this.emptySkyLightMask.toLongArray(),
+        emptyBlockLightMask: lightMasksAreByteArrays ? this.emptyBlockLightMask.toByteArray() : this.emptyBlockLightMask.toLongArray()
       }
     }
   }
