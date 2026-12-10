@@ -12,6 +12,10 @@ describe('26.4 chunk light', () => {
     assert.equal(chunk.getBiome(new Vec3(15, -54, 3)), 16)
     assert.equal(chunk.getBlockStateId(new Vec3(15, -54, 3)), 35891)
     assert.deepEqual(chunk.dump(), raw)
+    // A chunk_biomes update contains only the section biome palettes.
+    chunk.loadBiomes(Buffer.from(Array.from({ length: 24 }, () => [0, 16]).flat()))
+    assert.equal(chunk.getBiome(new Vec3(14, -54, 3)), 16)
+    assert.equal(chunk.getBlockStateId(new Vec3(15, -54, 3)), 35891)
   })
 
   it('reads sparse byte masks in section order and preserves block and biome alignment', () => {

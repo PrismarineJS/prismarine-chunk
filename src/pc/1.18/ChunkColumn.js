@@ -249,6 +249,8 @@ module.exports = (Block, mcData) => {
     }
 
     loadBiomes (biomes) {
+      const reader = SmartBuffer.fromBuffer(biomes)
+      this.biomes = Array.from({ length: this.numSections }, () => BiomeSection.read(reader, this.maxBitsPerBiome, noSizePrefix, biomeLayout))
     }
 
     dumpBiomes (biomes) {
